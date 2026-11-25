@@ -139,7 +139,6 @@ def create_movie(values):
                 values["synopsis"],
             ),
         ).fetchone()
-        conn.commit()
         return row[0]
 
 

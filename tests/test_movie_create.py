@@ -142,7 +142,7 @@ class RepositoryTests(unittest.TestCase):
         self.assertNotIn(values['title'], sql)
         self.assertEqual(parameters, (9001, "O'Brien's Movie", 'Mystery', 2026,
                                       'Jordan Example', 'PG', VALID['synopsis']))
-        conn.commit.assert_called_once()
+        connect.return_value.__exit__.assert_called_once_with(None, None, None)
 
     @patch.dict(os.environ, {'DATABASE_DSN': 'mock-only'})
     @patch.object(repository.psycopg, 'connect')

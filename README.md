@@ -201,14 +201,22 @@ From Windows PowerShell at the repository root:
 .\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
 ```
 
-On November 18, 2026, Codex ran this command: **52 tests passed, no failures,
-and no skips**. The tests cover create/edit/delete, search, invalid values,
-missing records, Cancel, HTML escaping, bulk updates, conflicts, and the review
-report. Database calls are mocked; this command does not test the live database.
-The real PostgreSQL rollback and retry evidence is in
-[M10.md](MileStones/M10.md). The actual behavior checklist and expected S Corp
-outcomes are in [lesson-notes.md](LessonNotes/lesson-notes.md). S Corp has a
-separate suite that has not been run for this activity.
+On November 24, 2026, Codex Astra ran this command: **52 tests passed, no
+failures, and no skips**. The tests cover create/edit/delete, search, invalid
+values, missing records, Cancel, HTML escaping, bulk updates, conflicts, and
+the review report. Database calls are mocked; this command does not test the
+live database or browser layout.
+
+The completed M11 checklist is in
+[M11.md](MileStones/M11.md). The real PostgreSQL rollback and retry evidence
+is in [M10.md](MileStones/M10.md). A live database write test or full browser
+navigation test must use a disposable database or the existing King's College
+environment and must not modify legitimate records.
+
+The separate local S Corp exercise may have a suite and notes supplied by the
+lesson. It is not part of MovieVault and should not be run against the
+MovieVault database. Expected outcomes or instructor practice notes must not
+be treated as completed S Corp test results.
 
 ### Configuration and Access
 
