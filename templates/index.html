@@ -7,16 +7,12 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='brand.css') }}">
 </head>
 <body>
-    <header>
-        <p>Movie Vault</p>
-    </header>
+    {% include '_admin_header.html' %}
 
     <main>
-        <h1>Movie Vault</h1>
-        
         <!-- Movie Search Form -->
         <section>
-            <h2>Search Movies</h2>
+            <h1>Search Movies</h1>
 
             <form method="get"
                 action="{{ url_for('home') }}">

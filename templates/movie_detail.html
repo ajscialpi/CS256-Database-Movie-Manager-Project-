@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='brand.css') }}">
 </head>
 <body>
+    {% include '_admin_header.html' %}
     <main>
         <h1>Saved movie record</h1>
         <p>This record was retrieved from PostgreSQL using movie ID {{ movie.movie_id }}.</p>

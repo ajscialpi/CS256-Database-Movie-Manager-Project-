@@ -334,6 +334,10 @@ your computer; Flask and PostgreSQL run on King's.
 
    - Movie list: **http://127.0.0.1:55100/**
    - Add a movie: **http://127.0.0.1:55100/movies/new**
+   - Client site: **http://127.0.0.1:55100/html/index.html**
+
+   Use **User** at the top left of admin pages and **Admin** at the top right
+   of client pages to switch sides.
 
 5. **Make and save your changes in VS Code.** Edit `templates/add_movie.html`
    for the form, `templates/brand.css` for styling, or the Python files in
@@ -347,11 +351,15 @@ your computer; Flask and PostgreSQL run on King's.
    ```powershell
    cd "C:\Users\ajsci\OneDrive - King's College\Desktop\CS256-Database-Movie-Manager-Project-"
    scp .\backendconnection\app.py .\backendconnection\validation.py .\backendconnection\repository_postgres.py antonioscialpi@cs256.kings.edu:~/cs256-project/
-   scp .\templates\index.html .\templates\add_movie.html .\templates\movie_detail.html .\templates\brand.css antonioscialpi@cs256.kings.edu:~/cs256-project/templates/
+   scp .\templates\*.html .\templates\brand.css antonioscialpi@cs256.kings.edu:~/cs256-project/templates/
+   scp -r .\html .\css .\js .\sql antonioscialpi@cs256.kings.edu:~/cs256-project/
    ```
 
    These commands replace the matching server files with your local copies.
-   Wait for both uploads to finish successfully.
+   Wait for all three uploads to finish successfully. The template upload includes
+   the shared `_admin_header.html` used by every Flask page. The last command
+   uploads the client pages, their styles and navigation script, and the review report SQL so both
+   sides are available through the same Flask server.
 
 7. **Return to the first terminal and restart Flask:**
 

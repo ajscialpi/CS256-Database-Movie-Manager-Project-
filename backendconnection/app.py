@@ -5,7 +5,8 @@ from pathlib import Path
 
 import psycopg
 from flask import (
-    Flask, abort, flash, redirect, render_template, request, url_for,
+    Flask, abort, flash, redirect, render_template, request, send_from_directory,
+    url_for,
 )
 from psycopg.errors import ForeignKeyViolation, UniqueViolation
 
@@ -21,6 +22,7 @@ APP_DIR = Path(__file__).resolve().parent
 TEMPLATE_DIR = APP_DIR / 'templates'
 if not TEMPLATE_DIR.is_dir():
     TEMPLATE_DIR = APP_DIR.parent / 'templates'
+PROJECT_DIR = TEMPLATE_DIR.parent
 
 app = Flask(
     __name__,
@@ -32,6 +34,26 @@ app = Flask(
 app.config['SECRET_KEY'] = os.getenv(
     'PROJECT_SECRET_KEY', 'local-practice-only'
 )
+
+
+@app.get('/html/<filename>')
+def user_page(filename):
+    return send_from_directory(PROJECT_DIR / 'html', filename)
+
+
+@app.get('/css/<filename>')
+def user_stylesheet(filename):
+    return send_from_directory(PROJECT_DIR / 'css', filename)
+
+
+@app.get('/js/<filename>')
+def user_script(filename):
+    return send_from_directory(PROJECT_DIR / 'js', filename)
+
+
+@app.get('/navigation-config')
+def navigation_config():
+    return {'application': 'movievault', 'admin_url': url_for('home')}
 
 
 @app.get('/')

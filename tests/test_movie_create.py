@@ -117,12 +117,19 @@ class MovieFlowTests(unittest.TestCase):
             for filename in ('app.py', 'validation.py', 'repository_postgres.py'):
                 shutil.copy2(root / 'backendconnection' / filename, destination)
             shutil.copytree(root / 'templates', destination / 'templates')
+            shutil.copytree(root / 'html', destination / 'html')
+            shutil.copytree(root / 'css', destination / 'css')
+            shutil.copytree(root / 'js', destination / 'js')
             result = subprocess.run(
                 [sys.executable, '-B', '-c',
                  "import app; app.app.testing = True; "
                  "response = app.app.test_client().get('/movies/new'); "
                  "assert response.status_code == 200; "
-                 "assert b'name=\"synopsis\"' in response.data"],
+                 "assert b'name=\"synopsis\"' in response.data; "
+                 "assert app.app.test_client().get('/html/index.html').status_code == 200; "
+                 "assert app.app.test_client().get('/css/styles.css').status_code == 200; "
+                 "assert app.app.test_client().get('/js/navigation.js').status_code == 200; "
+                 "assert app.app.test_client().get('/navigation-config').json['admin_url'] == '/'"],
                 cwd=directory, capture_output=True, text=True,
             )
             self.assertEqual(result.returncode, 0, result.stderr)

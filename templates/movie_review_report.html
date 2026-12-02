@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='brand.css') }}">
 </head>
 <body>
-    <header><p>Movie Vault</p></header>
+    {% include '_admin_header.html' %}
     <main>
         <p><a href="{{ url_for('home') }}">Back to movies</a></p>
         <h1>Movie review report</h1>

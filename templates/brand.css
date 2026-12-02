@@ -21,6 +21,40 @@ main, header {
   padding: 1rem clamp(1rem, 4vw, 2rem);
 }
 
+.admin-header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  min-height: 78px;
+  border-bottom: 1px solid #30343c;
+}
+
+.admin-badge {
+  padding: .35rem .75rem;
+  border: 1px solid var(--brand);
+  border-radius: 999px;
+  background: #291218;
+  color: var(--ink);
+  font: 700 .75rem/1.4 Verdana, sans-serif;
+  letter-spacing: .12em;
+}
+
+.side-switch {
+  justify-self: start;
+  padding: .65rem 1rem;
+  border-radius: 5px;
+  background: var(--brand);
+  color: white;
+  font: 700 .85rem/1.4 Verdana, sans-serif;
+  text-decoration: none;
+}
+
+a.side-switch:hover {
+  background: #ff3346;
+  color: white;
+}
+
 h1 {
   line-height: 1.15;
   font-size: clamp(2rem, 5vw, 3.5rem);

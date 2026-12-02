@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='brand.css') }}">
 </head>
 <body>
+    {% include '_admin_header.html' %}
     <main>
         <h1>Edit Movie</h1>
         <p>Movie ID: {{ movie.movie_id }} (cannot be changed).</p>
