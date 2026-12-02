@@ -105,8 +105,8 @@ valid so this test isolates synopsis validation.
 
 ## 7. Finish the submission
 
-The completed report is in `MileStones/M06.md`, with browser screenshots and
-real database results in `MileStones/M06-verification.json`. The automated
+The completed report is in `Resources/MileStones/M06.md`, with browser screenshots and
+real database results in `Resources/MileStones/M06-verification.json`. The automated
 server check used Flask's test client with PostgreSQL, not a manual browser
 refresh. Review those results and any additional browser checks you perform.
 Submit the form, routes, validator, database module, and detail

@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+
 import psycopg
 from flask import (
     Flask, abort, flash, redirect, render_template, request, url_for,
@@ -33,10 +34,8 @@ app.config['SECRET_KEY'] = os.getenv(
 )
 
 
-# Home page with movie search
 @app.get('/')
 def home():
-    # Get the search text from the URL
     query = request.args.get('q', '').strip()
 
     return _render_home(query)
@@ -88,7 +87,7 @@ def bulk_movie_genres():
                    'selected movies before trying again.')
         status = 503
     else:
-        flash(f'Updated the genre for all {count} selected movies.', 'success')
+        flash(f'Updated the genre for all {count} selected movies.')
         return redirect(url_for('home', q=query) if query else url_for('home'), code=303)
     # Errors reach here only after the transaction and connection have exited.
     return _render_home(query, message, status)

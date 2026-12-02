@@ -1,120 +1,37 @@
-
 <!doctype html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1">
-
-    <title>MovieVault</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='brand.css') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MovieVault Prototype</title>
+    <link rel="stylesheet" href="../css/styles.css">
 </head>
-
 <body>
-    <header>
-        <p>Movie Vault</p>
+    <header class="site-header">
+        <div class="nav-wrap">
+            <a class="logo" href="index.html">Movie<span>Vault</span></a>
+            <nav class="main-nav" aria-label="Main navigation">
+                <a href="index.html" aria-current="page">Home</a>
+                <a href="movie.html">Movies</a>
+                <a href="forum.html">Forum</a>
+                <a href="submit-review.html">Submit Review</a>
+                <a href="blog.html">Blog</a>
+            </nav>
+        </div>
     </header>
-
     <main>
-        <h1>Movie Vault</h1>
-
-        <h2>PostgreSQL Movie Records</h2>
-
-        <p>
-            These movie records are retrieved from my
-            PostgreSQL database using Flask and Python.
-        </p>
-
-        <p>
-            <a href="{{ url_for('add_movie') }}">
-                Add a movie
-            </a>
-        </p>
-
-        <!-- Movie Search Form -->
-        <section>
-            <h2>Search Movies</h2>
-
-            <form method="get"
-                  action="{{ url_for('home') }}">
-
-                <label for="movie-search">
-                    Movie Title:
-                </label>
-
-                <input
-                    type="search"
-                    id="movie-search"
-                    name="q"
-                    placeholder="Enter a movie title..."
-                    value="{{ query }}"
-                >
-
-                <button type="submit">
-                    Search
-                </button>
-
-                <a href="{{ url_for('home') }}">
-                    Clear
-                </a>
-            </form>
-        </section>
-
-        <!-- Search Results -->
-        <section>
-            {% if query %}
-                <h2>Search Results</h2>
-
-                <p>
-                    Search results for: "{{ query }}"
-                </p>
-            {% else %}
-                <h2>All Movies</h2>
-
-                <p>
-                    Showing all movies (maximum 25).
-                </p>
-            {% endif %}
-        </section>
-
-        <!-- Movie Cards -->
-        <section class="cards" aria-label="Records">
-
-            {% for row in rows %}
-
-            <article class="card">
-
-                <h2>
-                    <a href="{{ url_for('movie_detail',
-                                     movie_id=row.movie_id) }}">
-                        {{ row.title }}
-                    </a>
-                </h2>
-
-                <p>Genre: {{ row.category }}</p>
-
-                <p>
-                    Release Year: {{ row.release_year }}
-                </p>
-
-                <p>
-                    Director: {{ row.director }}
-                </p>
-
-            </article>
-
-            {% else %}
-
-            <p>
-                No matching movies found.
-                Try another title.
-            </p>
-
-            {% endfor %}
-
-        </section>
+        <div class="container page-intro">
+            <p class="eyebrow">Welcome to MovieVault</p>
+            <h1>Find your next movie.</h1>
+            <p class="muted">Explore sample movie details, community reviews, and articles.</p>
+            <a class="button" href="movie.html">Explore Movies</a>
+        </div>
     </main>
+    <footer>
+        <div class="container footer-inner">
+            <p><strong>MovieVault</strong> &middot; CS256 database project prototype</p>
+            <p>Static HTML/CSS mockup &middot; Data shown is placeholder content</p>
+        </div>
+    </footer>
 </body>
 </html>

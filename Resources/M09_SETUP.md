@@ -69,7 +69,7 @@ From the repository root in Windows PowerShell, after your review:
 git diff --check
 git diff
 git status --short
-git add -- backendconnection/app.py backendconnection/repository_postgres.py templates/index.html templates/brand.css templates/movie_review_report.html sql/m09_movie_review_report.sql tests/test_movie_review_report.py tests/verify_m09_server.py MileStones/M09.md MileStones/M09-verification.json M09_SETUP.md
+git add -- backendconnection/app.py backendconnection/repository_postgres.py templates/index.html templates/brand.css templates/movie_review_report.html sql/m09_movie_review_report.sql tests/test_movie_review_report.py tests/verify_m09_server.py Resources/MileStones/M09.md Resources/MileStones/M09-verification.json Resources/M09_SETUP.md
 git diff --cached --check
 git diff --cached --stat
 git diff --cached

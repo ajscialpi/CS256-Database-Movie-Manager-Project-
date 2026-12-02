@@ -226,14 +226,14 @@ so the milestone can be completed accurately.
 ## 7. Store evidence and finish the draft
 
 Save the browser and terminal screenshots directly under
-`MileStones/MileStoneImages/` on Windows, following the names above. From a Windows
+`Resources/MileStones/MileStoneImages/` on Windows, following the names above. From a Windows
 PowerShell terminal at the repository root, copy the real database text results:
 
 ```powershell
-scp 'antonioscialpi@cs256.kings.edu:~/cs256-project/m10-evidence/M10*.txt' .\MileStones\MileStoneImages\
+scp 'antonioscialpi@cs256.kings.edu:~/cs256-project/m10-evidence/M10*.txt' .\Resources\MileStones\MileStoneImages\
 ```
 
-After verifying the files, replace the placeholders in `MileStones/M10.md` with
+After verifying the files, replace the placeholders in `Resources/MileStones/M10.md` with
 actual IDs, values, and screenshot links. Do not claim a successful demonstration
 from unit tests alone. Leave the disposable records in place until the evidence
 is reviewed; optional cleanup afterward should use each test movie's existing

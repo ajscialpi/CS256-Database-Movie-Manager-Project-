@@ -5,7 +5,7 @@
 MovieVault currently lists movies, accepts a validated new-movie form, saves it
 to PostgreSQL, and displays the saved record. It uses Python, Flask, Jinja HTML
 templates, CSS, and Psycopg. M08 adds editing and confirmed deletion with stale-form
-protection; see [M08_SETUP.md](M08_SETUP.md) for those checks. Working community
+protection; see [M08_SETUP.md](Resources/M08_SETUP.md) for those checks. Working community
 reviews are not implemented in the current Flask routes.
 
 | Location | Purpose |
@@ -96,11 +96,13 @@ For subsequent Python commands on macOS/Linux, replace
 
 **Missing setup assets:** the repository contains no schema export, migration,
 database initialization script, or seed-data file. The README mentions a `reviews`
-table, but its full definition is absent and the running app never queries it.
+table, but its full definition is absent. The movie review report queries it;
+that report requires an existing reviews table and will be unavailable with this
+movies-only local reconstruction.
 The SQL below is a **minimal local reconstruction** derived from the current movie
 queries and validator, not a verified copy of the college database. Original text
 column lengths and additional database constraints remain unknown. The early
-`PROPOSAL.md` mentions text IDs, but the implemented routes and validator use integers.
+`Resources/PROPOSAL.md` mentions text IDs, but the implemented routes and validator use integers.
 
 `movievault_local` and `movievault_app` below are **example names you create locally**,
 not existing repository settings. You may substitute your own names consistently.
@@ -188,7 +190,7 @@ password. Adjust its database/user/port if you chose different local values.
 These variables last only for this terminal session. Repeat this section in a new
 terminal. The application does **not** load `.env` files itself. Keep credentials
 out of source files and Git. The college server's socket connection and SSH tunnel
-instructions in `M06_SETUP.md` are not needed for this local setup.
+instructions in `Resources/M06_SETUP.md` are not needed for this local setup.
 
 macOS/Linux equivalents:
 

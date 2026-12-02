@@ -19,7 +19,7 @@ before-and-after query results are in [M10.md](M10.md).
 ### 2. Server-Side Check
 
 The `_lock_current_movie()` function in
-[repository_postgres.py](../backendconnection/repository_postgres.py) locks the
+[repository_postgres.py](../../backendconnection/repository_postgres.py) locks the
 current row and compares its version with the version submitted by the form.
 A mismatch raises `StaleMovie`. During the bulk update, this causes the entire
 transaction to roll back. The Flask route handles that exception as a conflict.

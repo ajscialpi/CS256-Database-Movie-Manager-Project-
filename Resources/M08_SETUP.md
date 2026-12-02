@@ -89,8 +89,8 @@ Leave that terminal running. In another Windows PowerShell terminal:
 ```
 
 This creates and removes its own disposable movie. It saves actual Chrome
-screenshots under `MileStones/MileStoneImages/M08*.png` and measured results in
-`MileStones/M08-browser-verification.json`. A repeat run uses a different ID;
+screenshots under `Resources/MileStones/MileStoneImages/M08*.png` and measured results in
+`Resources/MileStones/M08-browser-verification.json`. A repeat run uses a different ID;
 update the table in M08.md if replacing its evidence. Stop the isolated server
 and tunnel with Ctrl+C afterward.
 

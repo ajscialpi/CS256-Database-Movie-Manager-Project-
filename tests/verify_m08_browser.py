@@ -1,7 +1,7 @@
 r"""Optional browser evidence against the isolated King's app through an SSH tunnel.
 
 Requires Playwright and installed Chrome, plus existing SSH access to King's.
-Run from the repository root while the M08 server/tunnel in M08_SETUP.md runs:
+Run from the repository root while the server/tunnel in Resources/M08_SETUP.md runs:
     .venv\Scripts\python.exe tests/verify_m08_browser.py
 Only the newly created disposable movie is changed or deleted.
 """
@@ -16,7 +16,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'http://127.0.0.1:55108'
-IMAGES = ROOT / 'MileStones' / 'MileStoneImages'
+IMAGES = ROOT / 'Resources' / 'MileStones' / 'MileStoneImages'
 
 
 def database_snapshot():
@@ -138,7 +138,7 @@ def main():
     assert database_snapshot() == before
     evidence['all_existing_movies_and_reviews_unchanged'] = True
     evidence['result'] = 'PASS'
-    output = ROOT / 'MileStones' / 'M08-browser-verification.json'
+    output = ROOT / 'Resources' / 'MileStones' / 'M08-browser-verification.json'
     output.write_text(json.dumps(evidence, indent=2) + '\n', encoding='utf-8')
     print(json.dumps({'result': 'PASS', 'movie_id': movie_id, 'evidence': str(output)}, indent=2))
 

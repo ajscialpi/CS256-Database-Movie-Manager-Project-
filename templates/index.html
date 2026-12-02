@@ -49,7 +49,7 @@
         <p><a href="{{ url_for('add_movie') }}">Add a movie</a></p>
         <p><a href="{{ url_for('movie_review_report') }}">Movie review report</a></p>
 
-        {% for category, text in get_flashed_messages(with_categories=true) %}
+        {% for text in get_flashed_messages() %}
         <p role="status">{{ text }}</p>
         {% endfor %}
         {% if message %}
