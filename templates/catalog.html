@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Movies | MovieVault</title>
+  <link rel="stylesheet" href="{{ url_for('user_stylesheet', filename='styles.css') }}">
+  <link rel="stylesheet" href="{{ url_for('user_stylesheet', filename='workflow.css') }}">
+</head>
+<body>
+{% include '_public_header.html' %}
+<main class="container workflow">
+  <p class="eyebrow">The MovieVault collection</p>
+  <h1>Movies</h1>
+  <p class="muted">Browse the catalog. Have a movie in mind? <a href="{{ url_for('user_page', filename='forum.html') }}">Request it in the Forum.</a></p>
+  <form class="catalog-search" method="get">
+    <label for="catalog-search">Search by movie title</label>
+    <div class="actions"><input id="catalog-search" name="q" type="search" value="{{ query }}" placeholder="Find a movie…"><button>Search</button><a href="{{ url_for('user_page', filename='movie.html') }}">Clear</a></div>
+  </form>
+  {% include '_messages.html' %}
+  {% if not message %}
+  <p class="muted">{{ rows|length }} movie{{ '' if rows|length == 1 else 's' }}{% if query %} matching “{{ query }}”{% endif %}</p>
+  <div class="table-scroll" role="region" aria-label="Movie catalog" tabindex="0">
+    <table><thead><tr><th scope="col">Movie Title</th><th scope="col">Genre</th><th scope="col">Release Year</th><th scope="col">Director</th><th scope="col">Content Rating</th></tr></thead>
+    <tbody>{% for row in rows %}<tr><td><strong>{{ row.title }}</strong></td><td>{{ row.genre }}</td><td>{{ row.release_year }}</td><td>{{ row.director }}</td><td><span class="rating-tag">{{ row.content_rating }}</span></td></tr>
+    {% else %}<tr><td colspan="5" class="empty-state">{{ 'No movies match your search. Try another title.' if query else 'There are no movies in the catalog yet. Submit the first request in the Forum.' }}</td></tr>{% endfor %}</tbody></table>
+  </div>
+  {% endif %}
+</main>
+<footer><div class="container">MovieVault · Discover. Request. Watch.</div></footer>
+</body></html>

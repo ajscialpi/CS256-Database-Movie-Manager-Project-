@@ -8,6 +8,7 @@ from unittest.mock import MagicMock, patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'backendconnection'))
 
 import app as web
+from client_helpers import admin_client
 import repository_postgres as repository
 import psycopg
 from werkzeug.datastructures import MultiDict
@@ -129,7 +130,7 @@ class GenreRepositoryTests(unittest.TestCase):
 class GenreRouteTests(unittest.TestCase):
     def setUp(self):
         web.app.testing = True
-        self.client = web.app.test_client()
+        self.client = admin_client(web.app)
         self.rows = [{**movie, 'category': movie['genre'], 'version': VERSIONS[str(movie['movie_id'])]}
                      for movie in (FIRST, SECOND)]
         self.search = patch.object(web, 'search_movies', return_value=self.rows).start()

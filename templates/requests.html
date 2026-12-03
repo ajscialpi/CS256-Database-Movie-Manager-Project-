@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Requests | MovieVault Admin</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='brand.css') }}">
+  <link rel="stylesheet" href="{{ url_for('user_stylesheet', filename='workflow.css') }}">
+</head><body>
+{% include '_admin_header.html' %}
+<main class="workflow">
+  <p class="eyebrow">Community submissions</p><h1>Movie Requests</h1>
+  <p>Review submitted movies in the order they arrived. Edit details, approve additions to the catalog, or decline a request.</p>
+  {% include '_messages.html' %}
+  {% if not message %}
+  <h2>{{ rows|length }} pending request{{ '' if rows|length == 1 else 's' }}</h2>
+  <div class="table-scroll" role="region" aria-label="Pending movie requests" tabindex="0">
+  <table class="request-table"><thead><tr>{% for heading in ['Movie Title','Genre','Release Year','Director','Content Rating','Date Submitted','Status','Actions'] %}<th scope="col">{{ heading }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in rows %}<tr>
+    <td><strong>{{ row.title }}</strong></td><td>{{ row.genre }}</td><td>{{ row.release_year }}</td><td>{{ row.director }}</td><td>{{ row.content_rating }}</td>
+    <td><time datetime="{{ row.submitted_at.isoformat() }}">{{ row.submitted_at.strftime('%b %d, %Y %H:%M %Z') }}</time></td><td><span class="pending-tag">Pending</span></td>
+    <td><div class="queue-actions">
+      <a class="button secondary" href="{{ url_for('edit_request', request_id=row.request_id) }}">Edit</a>
+      <form method="post" action="{{ url_for('decide_request', request_id=row.request_id, action='approve') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="revision" value="{{ row.revision }}"><button class="approve">Approve</button>
+      </form>
+      <details><summary class="decline">Decline</summary><p>Decline this movie request?</p>
+      <form method="post" action="{{ url_for('decide_request', request_id=row.request_id, action='decline') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="revision" value="{{ row.revision }}"><input type="hidden" name="confirm" value="yes"><button class="decline">Confirm Decline</button>
+      </form><p>Close this prompt to cancel.</p></details>
+    </div></td>
+  </tr>{% else %}<tr><td colspan="8" class="empty-state">There are currently no pending movie requests.</td></tr>{% endfor %}</tbody></table></div>
+  {% endif %}
+</main></body></html>

@@ -1,5 +1,11 @@
 # Local Setup
 
+The Movies/Forum request workflow now uses live Flask pages, and all administrator
+pages require an access key. For the current setup, migration status, test results,
+and presentation steps, see [REQUEST_WORKFLOW.md](Resources/REQUEST_WORKFLOW.md).
+The original database reconstruction instructions below remain available; do not
+recreate the existing King's database.
+
 ## 1. Project Overview
 
 MovieVault currently lists movies, accepts a validated new-movie form, saves it
@@ -314,6 +320,8 @@ your computer; Flask and PostgreSQL run on King's.
    ```bash
    cd ~/cs256-project
    export DATABASE_DSN="dbname=$(whoami)"
+   read -rsp 'Administrator access key: ' MOVIEVAULT_ADMIN_KEY; echo
+   export MOVIEVAULT_ADMIN_KEY
    PYTHONDONTWRITEBYTECODE=1 .venv-kings/bin/python -m flask --app app:app --no-debug run --host 127.0.0.1 --port 5108 --no-debugger --no-reload
    ```
 
@@ -366,6 +374,8 @@ your computer; Flask and PostgreSQL run on King's.
    ```bash
    cd ~/cs256-project
    export DATABASE_DSN="dbname=$(whoami)"
+   read -rsp 'Administrator access key: ' MOVIEVAULT_ADMIN_KEY; echo
+   export MOVIEVAULT_ADMIN_KEY
    PYTHONDONTWRITEBYTECODE=1 .venv-kings/bin/python -m flask --app app:app --no-debug run --host 127.0.0.1 --port 5108 --no-debugger --no-reload
    ```
 

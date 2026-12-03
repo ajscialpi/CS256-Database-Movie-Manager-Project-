@@ -1,3 +1,6 @@
+from datetime import date
+import re
+
 FIELDS = (
     "movie_id", "title", "genre", "release_year",
     "director", "content_rating", "synopsis",
@@ -9,6 +12,37 @@ BULK_GENRES = (
     'Drama', 'Family', 'Fantasy', 'Horror', 'Musical', 'Mystery',
     'Romance', 'Science Fiction', 'Thriller', 'War', 'Western',
 )
+
+REQUEST_FIELDS = ('title', 'genre', 'release_year', 'director', 'content_rating')
+CONTENT_RATINGS = ('G', 'PG', 'PG-13', 'R', 'NC-17')
+
+
+def validate_movie_request(form):
+    """Shared by submission, admin editing, and approval; never trust the browser."""
+    values, errors = {}, {}
+    for field in REQUEST_FIELDS:
+        raw = form.get(field, '')
+        values[field] = str(raw).strip() if isinstance(raw, (str, int)) and not isinstance(raw, bool) else ''
+        if not values[field]:
+            errors[field] = 'This field is required.'
+        elif '\x00' in values[field]:
+            errors[field] = 'Remove the unsupported control character.'
+    for field, limit in (('title', 150), ('director', 100)):
+        if len(values[field]) > limit:
+            errors[field] = f'Enter no more than {limit} characters.'
+    if values['genre'] and values['genre'] not in BULK_GENRES:
+        errors['genre'] = 'Choose a supported genre from the list.'
+    if values['content_rating'] and values['content_rating'] not in CONTENT_RATINGS:
+        errors['content_rating'] = 'Choose G, PG, PG-13, R, or NC-17.'
+    year = values['release_year']
+    if year:
+        if not re.fullmatch(r'[0-9]{4}', year):
+            errors['release_year'] = 'Enter a four-digit whole year.'
+        elif not 1888 <= int(year) <= date.today().year + 1:
+            errors['release_year'] = f'Enter a year from 1888 to {date.today().year + 1}.'
+        else:
+            values['release_year'] = int(year)
+    return values, errors
 
 
 def validate_movie_genres(movie_ids, genre, versions):

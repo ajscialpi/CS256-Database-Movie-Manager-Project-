@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administrator Access | MovieVault</title><link rel="stylesheet" href="{{ url_for('static', filename='brand.css') }}"><link rel="stylesheet" href="{{ url_for('user_stylesheet', filename='workflow.css') }}"></head>
+<body><main class="workflow form-layout"><a href="{{ url_for('user_page', filename='index.html') }}">Back to MovieVault</a><h1>Administrator Access</h1>
+<p>Enter your administrator access key to manage movies and review community requests.</p>
+{% include '_messages.html' %}
+{% if configured %}<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="field"><label for="access_key">Administrator access key</label><input id="access_key" type="password" name="access_key" autocomplete="current-password" required></div><button>Enter Admin</button></form>
+{% else %}<p class="notice error">Administrator access has not been configured. Follow the request-workflow setup guide before the presentation.</p>{% endif %}
+</main></body></html>

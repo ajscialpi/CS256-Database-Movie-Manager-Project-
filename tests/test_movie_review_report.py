@@ -12,6 +12,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'backendconnection'))
 
 import app as web
+from client_helpers import admin_client
 import repository_postgres as repository
 import psycopg
 
@@ -19,7 +20,7 @@ import psycopg
 class ReportTests(unittest.TestCase):
     def setUp(self):
         web.app.testing = True
-        self.client = web.app.test_client()
+        self.client = admin_client(web.app)
 
     @patch.object(web, 'get_movie_review_report')
     def test_table_ratings_links_and_escaping(self, report):

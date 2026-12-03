@@ -1,12 +1,15 @@
 """MovieVault search and validated PostgreSQL CRUD workflows."""
 
 import os
+import secrets
+import hmac
+from datetime import date
 from pathlib import Path
 
 import psycopg
 from flask import (
     Flask, abort, flash, redirect, render_template, request, send_from_directory,
-    url_for,
+    url_for, session,
 )
 from psycopg.errors import ForeignKeyViolation, UniqueViolation
 
@@ -14,8 +17,11 @@ from repository_postgres import (
     MovieNotFound, StaleMovie, create_movie, delete_movie, get_movie,
     get_movie_review_report, movie_version, search_movies, update_movie,
     update_movie_genres,
+    catalog_movies, pending_requests, get_request, submit_movie_request,
+    review_movie_request, RequestConflict,
 )
-from validation import BULK_GENRES, FIELDS, validate_movie
+from validation import (BULK_GENRES, FIELDS, validate_movie, REQUEST_FIELDS,
+                        CONTENT_RATINGS, validate_movie_request)
 
 # Support both backendconnection/app.py locally and app.py on King's.
 APP_DIR = Path(__file__).resolve().parent
@@ -32,13 +38,176 @@ app = Flask(
 )
 
 app.config['SECRET_KEY'] = os.getenv(
-    'PROJECT_SECRET_KEY', 'local-practice-only'
+    'PROJECT_SECRET_KEY', secrets.token_hex(32)
 )
+app.config.update(ADMIN_ACCESS_KEY=os.getenv('MOVIEVAULT_ADMIN_KEY', ''),
+                  SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE='Lax',
+                  MAX_CONTENT_LENGTH=64 * 1024)
 
 
-@app.get('/html/<filename>')
+def csrf_token():
+    if 'csrf_token' not in session:
+        session['csrf_token'] = secrets.token_urlsafe(32)
+    return session['csrf_token']
+
+
+app.jinja_env.globals['csrf_token'] = csrf_token
+
+
+@app.before_request
+def protect_admin_and_forms():
+    admin_endpoints = {'home', 'bulk_movie_genres', 'movie_review_report',
+                      'add_movie', 'movie_detail', 'edit_movie', 'confirm_delete_movie',
+                      'admin_requests', 'edit_request', 'decide_request'}
+    if request.endpoint in admin_endpoints and not session.get('is_admin'):
+        if request.method == 'POST':
+            return render_template('workflow_error.html', message='Administrator access is required.'), 403
+        return redirect(url_for('admin_login', next=request.path))
+    if request.method == 'POST':
+        supplied = request.form.get('csrf_token', '')
+        expected = session.get('csrf_token', '')
+        if not expected or not hmac.compare_digest(supplied.encode(), expected.encode()):
+            return render_template('workflow_error.html', message='This form expired. Reload the page and try again.'), 400
+
+
+@app.route('/admin/login', methods=['GET', 'POST'])
+def admin_login():
+    message = ''
+    status = 200
+    configured = bool(app.config['ADMIN_ACCESS_KEY'])
+    if request.method == 'POST':
+        supplied = request.form.get('access_key', '')
+        if configured and hmac.compare_digest(supplied.encode(), app.config['ADMIN_ACCESS_KEY'].encode()):
+            session.clear()
+            session['is_admin'] = True
+            destination = request.args.get('next', '/')
+            if destination not in ('/', '/admin/requests', '/movies/new', '/reports/movie-reviews'):
+                destination = '/'
+            return redirect(destination, code=303)
+        message = 'The administrator access key is incorrect.' if configured else 'Administrator access has not been configured on this server.'
+        status = 403
+    return render_template('admin_login.html', message=message, configured=configured), status
+
+
+@app.post('/admin/logout')
+def admin_logout():
+    session.clear()
+    return redirect(url_for('user_page', filename='index.html'), code=303)
+
+
+@app.route('/html/<filename>', methods=['GET', 'POST'])
 def user_page(filename):
+    if filename == 'movie.html':
+        if request.method != 'GET':
+            abort(405)
+        query = request.args.get('q', '').strip()
+        try:
+            rows = catalog_movies(query)
+        except (psycopg.Error, KeyError):
+            return render_template('catalog.html', rows=[], query=query,
+                                   message='The catalog is temporarily unavailable. Please try again later.'), 503
+        return render_template('catalog.html', rows=rows, query=query, message='')
+    if filename == 'forum.html':
+        return movie_request_form()
+    if request.method != 'GET':
+        abort(405)
     return send_from_directory(PROJECT_DIR / 'html', filename)
+
+
+def _render_request_form(values, errors, message='', status=200, movie_request=None):
+    return render_template('request_form.html', values=values, errors=errors,
+                           message=message, movie_request=movie_request,
+                           genres=BULK_GENRES, ratings=CONTENT_RATINGS,
+                           max_year=date.today().year + 1), status
+
+
+def movie_request_form():
+    values = dict.fromkeys(REQUEST_FIELDS, '')
+    errors, message, status = {}, '', 200
+    if request.method == 'POST':
+        values, errors = validate_movie_request(request.form)
+        if errors:
+            status = 400
+        else:
+            try:
+                submit_movie_request(values)
+            except RequestConflict as error:
+                message, status = str(error), 409
+            except UniqueViolation:
+                message, status = 'A pending request already exists for this movie and release year.', 409
+            except (psycopg.Error, KeyError):
+                message, status = 'The database could not confirm your submission. Check with the administrator before retrying.', 503
+            else:
+                flash('Thank you for your submission! Your movie request has been successfully submitted and is awaiting administrator approval.', 'success')
+                return redirect(url_for('user_page', filename='forum.html'), code=303)
+    return _render_request_form(values, errors, message, status)
+
+
+@app.get('/admin/requests')
+def admin_requests():
+    try:
+        rows = pending_requests()
+    except (psycopg.Error, KeyError):
+        return render_template('requests.html', rows=[], message='The request queue is temporarily unavailable. Please try again later.'), 503
+    return render_template('requests.html', rows=rows, message='')
+
+
+def _request_or_404(request_id):
+    if request_id > 2147483647:
+        abort(404)
+    movie_request = get_request(request_id)
+    if movie_request is None:
+        abort(404)
+    return movie_request
+
+
+@app.route('/admin/requests/<int:request_id>/edit', methods=['GET', 'POST'])
+def edit_request(request_id):
+    try:
+        movie_request = _request_or_404(request_id)
+    except (psycopg.Error, KeyError):
+        return render_template('workflow_error.html', message='The request is temporarily unavailable.'), 503
+    if movie_request['status'] != 'Pending':
+        return render_template('workflow_error.html', message='This request has already been reviewed.'), 409
+    values, errors, message, status = movie_request.copy(), {}, '', 200
+    if request.method == 'POST':
+        values, errors = validate_movie_request(request.form)
+        # Preserve the submitted version on errors; never silently refresh a stale form.
+        movie_request['revision'] = request.form.get('revision', '')
+        if errors:
+            status = 400
+        else:
+            try:
+                review_movie_request(request_id, movie_request['revision'], 'edit', values)
+            except MovieNotFound:
+                abort(404)
+            except RequestConflict as error:
+                message, status = str(error), 409
+            except (psycopg.Error, KeyError):
+                message, status = 'The database could not confirm these changes. Refresh the queue before retrying.', 503
+            else:
+                flash('Changes saved. The movie request is still Pending.', 'success')
+                return redirect(url_for('admin_requests'), code=303)
+    return _render_request_form(values, errors, message, status, movie_request)
+
+
+@app.post('/admin/requests/<int:request_id>/<action>')
+def decide_request(request_id, action):
+    if action not in ('approve', 'decline') or request_id > 2147483647:
+        abort(404)
+    if action == 'decline' and request.form.get('confirm') != 'yes':
+        return render_template('workflow_error.html', message='Confirm the decline before continuing.'), 400
+    try:
+        review_movie_request(request_id, request.form.get('revision', ''), action)
+    except MovieNotFound:
+        abort(404)
+    except RequestConflict as error:
+        return render_template('workflow_error.html', message=str(error)), 409
+    except (psycopg.Error, KeyError):
+        return render_template('workflow_error.html', message='The database could not confirm this action. Refresh the queue and catalog before retrying.'), 503
+    flash('Movie request approved successfully. The movie has been added to the MovieVault catalog.'
+          if action == 'approve' else 'Movie request declined. It has been retained for reference.', 'success')
+    return redirect(url_for('admin_requests'), code=303)
 
 
 @app.get('/css/<filename>')

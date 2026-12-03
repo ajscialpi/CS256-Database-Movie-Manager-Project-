@@ -203,3 +203,8 @@ dd {
   display: block;
   font-weight: 400;
 }
+
+.admin-nav { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: center; }
+.admin-nav a { text-decoration: none; font-weight: 700; }
+.admin-nav a[aria-current="page"] { border-bottom: 2px solid var(--brand); }
+.admin-nav form { margin-left: auto; }

@@ -6,7 +6,7 @@ from pathlib import Path
 import psycopg
 from psycopg.rows import dict_row
 
-from validation import FIELDS, validate_movie_genres
+from validation import FIELDS, validate_movie_genres, validate_movie_request, REQUEST_FIELDS
 
 
 def movie_review_report_sql():
@@ -183,3 +183,97 @@ def search_movies(query):
         # as edit/delete, using this query's snapshot (no separate row reads).
         row['version'] = movie_version({**row, 'genre': row['category']})
     return rows
+
+
+class RequestConflict(Exception):
+    """A duplicate, stale, or already reviewed request; safe to display."""
+
+
+def catalog_movies(query):
+    with psycopg.connect(os.environ['DATABASE_DSN'], row_factory=dict_row) as conn:
+        return conn.execute('''
+            SELECT title, genre, release_year, director, content_rating
+            FROM cs256_m05_movievault.movies WHERE title ILIKE %s
+            ORDER BY title, movie_id
+        ''', (f'%{query.strip()}%',)).fetchall()
+
+
+def pending_requests():
+    with psycopg.connect(os.environ['DATABASE_DSN'], row_factory=dict_row) as conn:
+        return conn.execute('''SELECT * FROM cs256_m05_movievault.movie_requests
+            WHERE status = 'Pending' ORDER BY submitted_at, request_id''').fetchall()
+
+
+def get_request(request_id):
+    with psycopg.connect(os.environ['DATABASE_DSN'], row_factory=dict_row) as conn:
+        return conn.execute('SELECT * FROM cs256_m05_movievault.movie_requests WHERE request_id = %s',
+                            (request_id,)).fetchone()
+
+
+def _request_values(values):
+    cleaned, errors = validate_movie_request(values)
+    if errors:
+        raise RequestConflict('The movie details are invalid. Edit the request before continuing.')
+    return cleaned
+
+
+def _check_duplicate(conn, values, exclude_id=0):
+    if conn.execute('''SELECT 1 FROM cs256_m05_movievault.movies
+            WHERE lower(btrim(title)) = lower(btrim(%s)) AND release_year = %s''',
+            (values['title'], values['release_year'])).fetchone():
+        raise RequestConflict('This movie and release year already exist in the catalog.')
+    if conn.execute('''SELECT 1 FROM cs256_m05_movievault.movie_requests
+            WHERE lower(btrim(title)) = lower(btrim(%s)) AND release_year = %s
+            AND status = 'Pending' AND request_id <> %s''',
+            (values['title'], values['release_year'], exclude_id)).fetchone():
+        raise RequestConflict('A pending request already exists for this movie and release year.')
+
+
+def submit_movie_request(values):
+    values = _request_values(values)
+    with psycopg.connect(os.environ['DATABASE_DSN'], row_factory=dict_row) as conn:
+        # Serialize queue writers; the partial unique index is a second safeguard.
+        conn.execute('LOCK TABLE cs256_m05_movievault.movie_requests IN SHARE ROW EXCLUSIVE MODE')
+        _check_duplicate(conn, values)
+        return conn.execute('''INSERT INTO cs256_m05_movievault.movie_requests
+            (title, genre, release_year, director, content_rating)
+            VALUES (%s, %s, %s, %s, %s) RETURNING request_id''',
+            tuple(values[field] for field in REQUEST_FIELDS)).fetchone()['request_id']
+
+
+def review_movie_request(request_id, revision, action, values=None):
+    """Lock, validate, mutate, and commit together. Exceptions roll everything back."""
+    if action not in ('edit', 'approve', 'decline'):
+        raise ValueError('Unknown request action.')
+    with psycopg.connect(os.environ['DATABASE_DSN'], row_factory=dict_row) as conn:
+        # Match queue lock order for edits/approvals and block competing queue writes.
+        conn.execute('LOCK TABLE cs256_m05_movievault.movie_requests IN SHARE ROW EXCLUSIVE MODE')
+        current = conn.execute('''SELECT * FROM cs256_m05_movievault.movie_requests
+            WHERE request_id = %s FOR UPDATE''', (request_id,)).fetchone()
+        if current is None:
+            raise MovieNotFound()
+        if current['status'] != 'Pending' or str(current['revision']) != str(revision):
+            raise RequestConflict('This request changed or was already reviewed. Refresh the queue before continuing.')
+        if action != 'decline':
+            values = _request_values(values if action == 'edit' else current)
+            # Existing IDs are manual. This lock protects MAX+1 against ALL writers,
+            # including existing CRUD, without changing the movies table or its keys.
+            conn.execute('LOCK TABLE cs256_m05_movievault.movies IN SHARE ROW EXCLUSIVE MODE')
+            _check_duplicate(conn, values, request_id)
+        if action == 'edit':
+            conn.execute('''UPDATE cs256_m05_movievault.movie_requests
+                SET title=%s, genre=%s, release_year=%s, director=%s, content_rating=%s,
+                    revision=revision+1 WHERE request_id=%s''',
+                (*[values[field] for field in REQUEST_FIELDS], request_id))
+        else:
+            if action == 'approve':
+                conn.execute('''INSERT INTO cs256_m05_movievault.movies
+                    (movie_id, title, genre, release_year, director, content_rating, synopsis)
+                    SELECT COALESCE(MAX(movie_id), 0)+1, %s, %s, %s, %s, %s, %s
+                    FROM cs256_m05_movievault.movies''',
+                    (*[values[field] for field in REQUEST_FIELDS],
+                     'Added through a community movie request. Synopsis not yet provided.'))
+            conn.execute('''UPDATE cs256_m05_movievault.movie_requests
+                SET status=%s, reviewed_at=CURRENT_TIMESTAMP, revision=revision+1
+                WHERE request_id=%s''',
+                ('Approved' if action == 'approve' else 'Declined', request_id))

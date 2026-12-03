@@ -1,0 +1,13 @@
+<header class="site-header">
+  <div class="nav-wrap">
+    <a class="logo" href="{{ url_for('user_page', filename='index.html') }}">Movie<span>Vault</span></a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="{{ url_for('user_page', filename='index.html') }}">Home</a>
+      <a href="{{ url_for('user_page', filename='movie.html') }}" {% if request.view_args.get('filename') == 'movie.html' %}aria-current="page"{% endif %}>Movies</a>
+      <a href="{{ url_for('user_page', filename='forum.html') }}" {% if request.view_args.get('filename') == 'forum.html' %}aria-current="page"{% endif %}>Forum</a>
+      <a href="{{ url_for('user_page', filename='submit-review.html') }}">Submit Review</a>
+      <a href="{{ url_for('user_page', filename='blog.html') }}">Blog</a>
+    </nav>
+    <a class="button side-switch" href="{{ url_for('home') }}">Admin</a>
+  </div>
+</header>

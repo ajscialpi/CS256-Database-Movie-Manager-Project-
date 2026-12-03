@@ -11,6 +11,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'backendconnection'))
 
 import app as web
+from client_helpers import admin_client
 import repository_postgres as repository
 from psycopg.errors import UniqueViolation
 from validation import validate_movie
@@ -30,7 +31,7 @@ VALID = {
 class MovieFlowTests(unittest.TestCase):
     def setUp(self):
         web.app.config['TESTING'] = True
-        self.client = web.app.test_client()
+        self.client = admin_client(web.app)
 
     def test_form_has_all_named_fields_and_stylesheet(self):
         response = self.client.get('/movies/new')
@@ -123,7 +124,10 @@ class MovieFlowTests(unittest.TestCase):
             result = subprocess.run(
                 [sys.executable, '-B', '-c',
                  "import app; app.app.testing = True; "
-                 "response = app.app.test_client().get('/movies/new'); "
+                 "client = app.app.test_client(); "
+                 "ctx = client.session_transaction(); sess = ctx.__enter__(); "
+                 "sess['is_admin'] = True; ctx.__exit__(None, None, None); "
+                 "response = client.get('/movies/new'); "
                  "assert response.status_code == 200; "
                  "assert b'name=\"synopsis\"' in response.data; "
                  "assert app.app.test_client().get('/html/index.html').status_code == 200; "

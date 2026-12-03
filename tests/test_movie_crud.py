@@ -8,6 +8,7 @@ from unittest.mock import MagicMock, patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'backendconnection'))
 
 import app as web
+from client_helpers import admin_client
 import repository_postgres as repository
 from psycopg.errors import CheckViolation, ForeignKeyViolation
 from validation import validate_movie
@@ -21,7 +22,7 @@ VERSION = repository.movie_version(MOVIE)
 class CrudRouteTests(unittest.TestCase):
     def setUp(self):
         web.app.testing = True
-        self.client = web.app.test_client()
+        self.client = admin_client(web.app)
         self.get = patch.object(web, 'get_movie', return_value=MOVIE.copy()).start()
         self.update = patch.object(web, 'update_movie').start()
         self.delete = patch.object(web, 'delete_movie').start()

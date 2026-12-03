@@ -1,4 +1,11 @@
 <header class="admin-header">
     <a class="side-switch" href="{{ url_for('user_page', filename='index.html') }}">User</a>
     <span class="admin-badge">ADMIN</span>
+    <nav class="admin-nav" aria-label="Administrator navigation">
+        <a href="{{ url_for('home') }}" {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>Movies</a>
+        <a href="{{ url_for('add_movie') }}" {% if request.endpoint == 'add_movie' %}aria-current="page"{% endif %}>Add Movie</a>
+        <a href="{{ url_for('movie_review_report') }}" {% if request.endpoint == 'movie_review_report' %}aria-current="page"{% endif %}>Reports</a>
+        <a href="{{ url_for('admin_requests') }}" {% if request.endpoint in ('admin_requests','edit_request') %}aria-current="page"{% endif %}>Requests{% if request.endpoint == 'admin_requests' and not message %} ({{ rows|length }}){% endif %}</a>
+        <form method="post" action="{{ url_for('admin_logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Sign Out</button></form>
+    </nav>
 </header>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ 'Edit Request' if movie_request else 'Forum · Request a Movie' }} | MovieVault</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='brand.css') if movie_request else url_for('user_stylesheet', filename='styles.css') }}">
+  <link rel="stylesheet" href="{{ url_for('user_stylesheet', filename='workflow.css') }}">
+  <script src="{{ url_for('user_script', filename='requests.js') }}" defer></script>
+</head><body>
+{% if movie_request %}{% include '_admin_header.html' %}{% else %}{% include '_public_header.html' %}{% endif %}
+<main class="container workflow form-layout">
+  <p class="eyebrow">{{ 'Administrator review' if movie_request else 'The community room' }}</p>
+  <h1>{{ 'Edit Request' if movie_request else 'Request a Movie' }}</h1>
+  <p class="muted">{{ 'Correct the details before approval. Saving keeps this request Pending.' if movie_request else 'Help grow the MovieVault collection. Submit a movie below for administrator review.' }}</p>
+  {% if not movie_request %}<div class="workflow-steps" aria-label="Request process"><span>Submit your movie</span><span>Administrator review</span><span>Approved movies join the catalog</span></div>{% endif %}
+  {% include '_messages.html' %}
+  {% if errors %}<div class="notice error" role="alert">Please correct the highlighted fields. Your other details have been kept.</div>{% endif %}
+  <form method="post" class="request-form" data-validate-request>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if movie_request %}<input type="hidden" name="revision" value="{{ movie_request.revision }}">{% endif %}
+    <p class="muted">All five fields are required.</p>
+    {% for field, label in [('title','Movie Title'),('genre','Genre'),('release_year','Release Year'),('director','Director'),('content_rating','Content Rating')] %}
+    <div class="field">
+      <label for="{{ field }}">{{ label }} <span aria-hidden="true">*</span></label>
+      {% if field in ('genre', 'content_rating') %}
+      <select id="{{ field }}" name="{{ field }}" required aria-describedby="{{ field }}-error" {% if errors.get(field) %}aria-invalid="true"{% endif %}>
+        <option value="">Choose {{ 'a genre' if field == 'genre' else 'a content rating' }}</option>
+        {% for choice in (genres if field == 'genre' else ratings) %}<option value="{{ choice }}" {% if values[field] == choice %}selected{% endif %}>{{ choice }}</option>{% endfor %}
+      </select>
+      {% else %}
+      <input id="{{ field }}" name="{{ field }}" type="{{ 'number' if field == 'release_year' else 'text' }}" value="{{ values[field] }}" required
+        {% if field == 'release_year' %}min="1888" max="{{ max_year }}" step="1" placeholder="e.g. 2024"{% else %}maxlength="{{ 150 if field == 'title' else 100 }}" placeholder="{{ 'Enter the movie title' if field == 'title' else 'Enter the director’s name' }}"{% endif %}
+        aria-describedby="{{ field }}-error" {% if errors.get(field) %}aria-invalid="true"{% endif %}>
+      {% endif %}
+      <p class="field-error" id="{{ field }}-error" aria-live="polite">{{ errors.get(field, '') }}</p>
+    </div>{% endfor %}
+    <div class="actions"><button type="submit">{{ 'Save Changes' if movie_request else 'Submit Movie Request' }}</button>
+      <a href="{{ url_for('admin_requests') if movie_request else url_for('user_page', filename='movie.html') }}">{{ 'Cancel' if movie_request else 'Browse Movies' }}</a></div>
+  </form>
+</main></body></html>
